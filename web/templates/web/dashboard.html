@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f4f6f9; }
+        .card-hover:hover { transform: translateY(-2px); transition: all 0.2s ease; }
+    </style>
+</head>
+<body class="bg-gray-100 p-6">
+
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">⚕️ MERawi PHARMACY PRO</h1>
+            <p class="text-gray-500">Business Intelligence Dashboard</p>
+        </div>
+        <div class="text-right text-sm text-gray-500">
+            {{ data.executive_summary|truncatechars:80 }}
+        </div>
+    </div>
+
+    <!-- KPI Row 1 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Total Value -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Total Inventory Value</div>
+            <div class="text-3xl font-bold text-green-600 mt-2">{{ data.total_value|floatformat:0 }}</div>
+            <div class="text-gray-400 text-sm">Birr</div>
+        </div>
+        <!-- Potential Profit -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Potential Profit</div>
+            <div class="text-3xl font-bold text-yellow-500 mt-2">{{ data.potential_profit|floatformat:0 }}</div>
+            <div class="text-gray-400 text-sm">Margin: {{ data.profit_margin|floatformat:1 }}%</div>
+        </div>
+        <!-- Actual Revenue -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Total Revenue</div>
+            <div class="text-3xl font-bold text-blue-500 mt-2">{{ data.total_revenue|floatformat:0 }}</div>
+            <div class="text-gray-400 text-sm">{{ data.total_transactions }} transactions</div>
+        </div>
+    </div>
+
+    <!-- KPI Row 2 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Today's Sales -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Today's Sales</div>
+            <div class="text-2xl font-bold text-green-600 mt-2">{{ data.today_revenue|floatformat:0 }} Birr</div>
+            <div class="text-gray-400 text-sm">{{ data.today_transactions }} transactions</div>
+        </div>
+        <!-- Turnover Rate -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Turnover Rate</div>
+            <div class="text-2xl font-bold 
+                {% if data.turnover >= 4 %}text-green-600
+                {% elif data.turnover >= 2 %}text-yellow-500
+                {% else %}text-red-500{% endif %}">
+                {{ data.turnover|floatformat:2 }}x
+            </div>
+            <div class="text-gray-400 text-sm">Inventory days: {{ data.days_inventory|floatformat:0 }}</div>
+        </div>
+        <!-- Health Score -->
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+            <div class="text-gray-500 text-sm uppercase tracking-wide">Health Score</div>
+            <div class="text-2xl font-bold 
+                {% if data.health_score >= 70 %}text-green-600
+                {% elif data.health_score >= 40 %}text-yellow-500
+                {% else %}text-red-500{% endif %}">
+                {{ data.health_score }}/100
+            </div>
+            <div class="text-gray-400 text-sm">Inventory health</div>
+        </div>
+    </div>
+
+    <!-- Inventory Health Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        {% with health=data.inventory_health %}
+        <div class="bg-white rounded-lg shadow-md p-4">
+            <div class="text-green-600 font-bold text-lg">✅ Healthy</div>
+            <div>{{ health.healthy.count }} products</div>
+            <div>{{ health.healthy.units|floatformat:0 }} units</div>
+            <div class="font-semibold">{{ health.healthy.value|floatformat:0 }} Birr</div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4">
+            <div class="text-yellow-500 font-bold text-lg">⚠️ Low Stock</div>
+            <div>{{ health.low_stock.count }} products</div>
+            <div>{{ health.low_stock.units|floatformat:0 }} units</div>
+            <div class="font-semibold">{{ health.low_stock.value|floatformat:0 }} Birr</div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4">
+            <div class="text-orange-500 font-bold text-lg">⏰ Expiring</div>
+            <div>{{ health.expiring.count }} products</div>
+            <div>{{ health.expiring.units|floatformat:0 }} units</div>
+            <div class="font-semibold">{{ health.expiring.value|floatformat:0 }} Birr</div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4">
+            <div class="text-red-500 font-bold text-lg">❌ Expired</div>
+            <div>{{ health.expired.count }} products</div>
+            <div>{{ health.expired.units|floatformat:0 }} units</div>
+            <div class="font-semibold">{{ health.expired.value|floatformat:0 }} Birr</div>
+            <div class="text-sm text-red-400">Loss: {{ health.expired.loss|floatformat:0 }} Birr</div>
+        </div>
+        {% endwith %}
+    </div>
+
+    <!-- Risk Assessment & Recommendations -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">💰 Risk Assessment</h2>
+            <div class="space-y-2">
+                <div class="flex justify-between"><span>Cash in Inventory:</span><span class="font-semibold">{{ data.risk_assessment.cash_in_inventory|floatformat:0 }} Birr</span></div>
+                <div class="flex justify-between"><span>Expired Loss:</span><span class="font-semibold text-red-600">{{ data.risk_assessment.expired_loss|floatformat:0 }} Birr</span></div>
+                <div class="flex justify-between"><span>At Risk (Expiring):</span><span class="font-semibold text-orange-500">{{ data.risk_assessment.at_risk_value|floatformat:0 }} Birr</span></div>
+                <div class="border-t pt-2 mt-2"><div class="flex justify-between font-bold"><span>Total Potential Loss:</span><span class="text-red-600">{{ data.risk_assessment.total_potential_loss|floatformat:0 }} Birr</span></div></div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">🎯 Recommendations</h2>
+            <ul class="list-disc list-inside space-y-1">
+                {% for rec in data.recommendations %}
+                <li>{{ rec }}</li>
+                {% empty %}
+                <li>No recommendations at this time.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Top Medicines & Categories -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">🏆 Top 10 Medicines</h2>
+            <div class="space-y-2">
+                {% for item in data.top_medicines %}
+                <div class="flex justify-between border-b pb-1">
+                    <span>{{ forloop.counter }}. {{ item.name }}</span>
+                    <span class="font-semibold">{{ item.total_quantity }} sold</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No sales data yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">📁 Top Categories</h2>
+            <div class="space-y-2">
+                {% for cat in data.categories %}
+                <div class="flex justify-between border-b pb-1">
+                    <span>{{ cat.category }}</span>
+                    <span class="font-semibold">{{ cat.count }} products</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No categories defined.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock & Expired Lists -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4 text-yellow-600">⚠️ Low Stock Items</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left">Medicine</th>
+                            <th class="text-right">Stock</th>
+                            <th class="text-right">Reorder Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data.low_stock_items %}
+                        <tr class="border-b">
+                            <td>{{ item.name }}</td>
+                            <td class="text-right">{{ item.stock_quantity }}</td>
+                            <td class="text-right">{{ item.reorder_level }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-gray-500">No low stock items.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4 text-red-600">❌ Expired Items</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left">Medicine</th>
+                            <th class="text-right">Expiry</th>
+                            <th class="text-right">Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data.expired_items %}
+                        <tr class="border-b">
+                            <td>{{ item.name }}</td>
+                            <td class="text-right">{{ item.expiry_date }}</td>
+                            <td class="text-right">{{ item.stock_quantity }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-gray-500">No expired items.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-bold mb-2">📋 Executive Summary</h2>
+        <p class="text-gray-700">{{ data.executive_summary }}</p>
+    </div>
+</div>
+</body>
+</html>

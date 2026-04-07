@@ -1,0 +1,1 @@
+web: gunicorn pharma_pro_backend.wsgi:application

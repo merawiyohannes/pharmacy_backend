@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERawi Pharmacy Pro - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar-item {
+            transition: all 0.2s;
+        }
+        .sidebar-item:hover {
+            background-color: #2c3e50;
+            padding-left: 1.5rem;
+        }
+        .active {
+            background-color: #2c3e50;
+            border-left: 4px solid #f1c40f;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-white flex flex-col">
+            <div class="p-5 border-b border-gray-700">
+                <h2 class="text-xl font-bold">⚕️ MERawi PHARMACY</h2>
+                <p class="text-xs text-gray-400">Pro Dashboard</p>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1">
+                    <li>
+                        <a href="#" data-section="dashboard" class="sidebar-item active flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-chart-line w-5"></i>
+                            <span class="ml-3">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="medicines" class="sidebar-item flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-capsules w-5"></i>
+                            <span class="ml-3">Medicines</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="sales" class="sidebar-item flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-shopping-cart w-5"></i>
+                            <span class="ml-3">Sales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="customers" class="sidebar-item flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-users w-5"></i>
+                            <span class="ml-3">Customers</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="inventory" class="sidebar-item flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-boxes w-5"></i>
+                            <span class="ml-3">Inventory</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="reports" class="sidebar-item flex items-center px-5 py-3 text-sm hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-chart-bar w-5"></i>
+                            <span class="ml-3">Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 border-t border-gray-700 text-xs text-gray-400">
+                <div class="flex items-center justify-between">
+                    <span>{{ user.username }}</span>
+                    <a href="/admin/logout/" class="text-red-400 hover:text-red-300">Logout</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-gray-100 p-6">
+            <div id="main-content" class="animate-fade-in">
+                <!-- Content will be loaded here -->
+                <div class="text-center py-10">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                    <p class="mt-2 text-gray-500">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Function to load content from an API endpoint and inject into main area
+        async function loadContent(section) {
+            const main = document.getElementById('main-content');
+            main.innerHTML = '<div class="text-center py-10"><div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div><p class="mt-2 text-gray-500">Loading...</p></div>';
+
+            let url = '';
+            let isHtml = false; // whether to use custom HTML or just display JSON
+
+            switch(section) {
+                case 'dashboard':
+                    url = '/api/dashboard/owner/';
+                    isHtml = true;
+                    break;
+                case 'medicines':
+                    url = '/api/medicines/';
+                    isHtml = true;
+                    break;
+                case 'sales':
+                    url = '/api/sales/';
+                    isHtml = true;
+                    break;
+                case 'customers':
+                    url = '/api/customers/';
+                    isHtml = true;
+                    break;
+                case 'inventory':
+                    url = '/api/inventory-transactions/';
+                    isHtml = true;
+                    break;
+                case 'reports':
+                    url = '/api/dashboard/owner/'; // could be a different report endpoint
+                    isHtml = true;
+                    break;
+                default:
+                    url = '/api/dashboard/owner/';
+                    isHtml = true;
+            }
+
+            try {
+                const response = await fetch(url, { credentials: 'include' });
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+
+                if (isHtml) {
+                    // Render data as HTML based on section
+                    main.innerHTML = renderContent(section, data);
+                } else {
+                    main.innerHTML = `<pre class="bg-white p-4 rounded shadow">${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                main.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                                    <strong class="font-bold">Error!</strong>
+                                    <span class="block sm:inline"> ${error.message}</span>
+                                  </div>`;
+            }
+        }
+
+        function renderContent(section, data) {
+            switch(section) {
+                case 'dashboard':
+                    return renderDashboard(data);
+                case 'medicines':
+                    return renderMedicineList(data);
+                case 'sales':
+                    return renderSalesList(data);
+                case 'customers':
+                    return renderCustomerList(data);
+                case 'inventory':
+                    return renderInventoryTransactions(data);
+                case 'reports':
+                    return renderDashboard(data); // same as dashboard for now
+                default:
+                    return '<div>Unknown section</div>';
+            }
+        }
+
+        // Helper functions to render each section (simplified but complete)
+        function renderDashboard(data) {
+            return `
+                <div class="space-y-6">
+                    <!-- KPI Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                            <div class="text-gray-500 text-sm uppercase tracking-wide">Total Value</div>
+                            <div class="text-3xl font-bold text-green-600">${Math.round(data.total_value).toLocaleString()}</div>
+                            <div class="text-gray-400 text-sm">Birr</div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                            <div class="text-gray-500 text-sm uppercase tracking-wide">Potential Profit</div>
+                            <div class="text-3xl font-bold text-yellow-500">${Math.round(data.potential_profit).toLocaleString()}</div>
+                            <div class="text-gray-400 text-sm">Margin: ${data.profit_margin.toFixed(1)}%</div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                            <div class="text-gray-500 text-sm uppercase tracking-wide">Total Revenue</div>
+                            <div class="text-3xl font-bold text-blue-500">${Math.round(data.total_revenue).toLocaleString()}</div>
+                            <div class="text-gray-400 text-sm">${data.total_transactions} transactions</div>
+                        </div>
+                    </div>
+                    <!-- Inventory Health -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        ${renderHealthCard('✅ Healthy', data.inventory_health.healthy)}
+                        ${renderHealthCard('⚠️ Low Stock', data.inventory_health.low_stock, 'yellow')}
+                        ${renderHealthCard('⏰ Expiring', data.inventory_health.expiring, 'orange')}
+                        ${renderHealthCard('❌ Expired', data.inventory_health.expired, 'red')}
+                    </div>
+                    <!-- Top Medicines -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold mb-4">🏆 Top 10 Medicines</h2>
+                        <div class="space-y-2">
+                            ${data.top_medicines.map((item, idx) => `
+                                <div class="flex justify-between border-b pb-1">
+                                    <span>${idx+1}. ${item.name}</span>
+                                    <span class="font-semibold">${item.total_quantity} sold</span>
+                                </div>
+                            `).join('') || '<p class="text-gray-500">No sales data yet.</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHealthCard(label, stats, color = 'green') {
+            let colorMap = {
+                green: { text: 'text-green-600', bg: 'bg-green-100' },
+                yellow: { text: 'text-yellow-500', bg: 'bg-yellow-100' },
+                orange: { text: 'text-orange-500', bg: 'bg-orange-100' },
+                red: { text: 'text-red-500', bg: 'bg-red-100' }
+            };
+            const colors = colorMap[color] || colorMap.green;
+            return `
+                <div class="bg-white rounded-lg shadow-md p-4">
+                    <div class="${colors.text} font-bold text-lg">${label}</div>
+                    <div>${stats.count} products</div>
+                    <div>${Math.round(stats.units).toLocaleString()} units</div>
+                    <div class="font-semibold">${Math.round(stats.value).toLocaleString()} Birr</div>
+                    ${stats.loss ? `<div class="text-sm ${colors.text}">Loss: ${Math.round(stats.loss).toLocaleString()} Birr</div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderMedicineList(data) {
+            // data is an array of medicines
+            if (!Array.isArray(data)) data = data.results || [];
+            return `
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">📦 Medicine List</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Name</th>
+                                    <th class="text-left py-2">Category</th>
+                                    <th class="text-right py-2">Stock</th>
+                                    <th class="text-right py-2">Price</th>
+                                    <th class="text-left py-2">Expiry</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(med => `
+                                    <tr class="border-b">
+                                        <td class="py-2">${med.name}</td>
+                                        <td class="py-2">${med.category || '-'}</td>
+                                        <td class="text-right py-2">${med.stock_quantity}</td>
+                                        <td class="text-right py-2">${med.selling_price}</td>
+                                        <td class="py-2">${med.expiry_date || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSalesList(data) {
+            if (!Array.isArray(data)) data = data.results || [];
+            return `
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">🧾 Sales Transactions</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Invoice</th>
+                                    <th class="text-left py-2">Date</th>
+                                    <th class="text-right py-2">Net Amount</th>
+                                    <th class="text-left py-2">Customer</th>
+                                    <th class="text-left py-2">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(sale => `
+                                    <tr class="border-b">
+                                        <td class="py-2">${sale.invoice_number}</td>
+                                        <td class="py-2">${new Date(sale.sale_date).toLocaleDateString()}</td>
+                                        <td class="text-right py-2">${sale.net_amount}</td>
+                                        <td class="py-2">${sale.customer_name || 'Walk-in'}</td>
+                                        <td class="py-2">${sale.payment_status}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCustomerList(data) {
+            if (!Array.isArray(data)) data = data.results || [];
+            return `
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">👥 Customers</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Name</th>
+                                    <th class="text-left py-2">Phone</th>
+                                    <th class="text-left py-2">Email</th>
+                                    <th class="text-right py-2">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(cust => `
+                                    <tr class="border-b">
+                                        <td class="py-2">${cust.name}</td>
+                                        <td class="py-2">${cust.phone || '-'}</td>
+                                        <td class="py-2">${cust.email || '-'}</td>
+                                        <td class="text-right py-2">${cust.outstanding_balance || 0}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInventoryTransactions(data) {
+            if (!Array.isArray(data)) data = data.results || [];
+            return `
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">📋 Inventory Transactions (Bin Card)</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Medicine</th>
+                                    <th class="text-left py-2">Type</th>
+                                    <th class="text-right py-2">Qty</th>
+                                    <th class="text-left py-2">Reference</th>
+                                    <th class="text-left py-2">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(tx => `
+                                    <tr class="border-b">
+                                        <td class="py-2">${tx.medicine_name || tx.medicine}</td>
+                                        <td class="py-2">${tx.transaction_type}</td>
+                                        <td class="text-right py-2">${tx.quantity}</td>
+                                        <td class="py-2">${tx.reference || '-'}</td>
+                                        <td class="py-2">${new Date(tx.transaction_date).toLocaleString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle sidebar clicks
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const section = this.getAttribute('data-section');
+                // Update active class
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                // Load content
+                loadContent(section);
+            });
+        });
+
+        // Load initial content (dashboard)
+        loadContent('dashboard');
+    </script>
+</body>
+</html>
